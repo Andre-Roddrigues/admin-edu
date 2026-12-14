@@ -38,11 +38,7 @@ export function LoginForm() {
       if (!res.ok) throw new Error(body.message);
 
       const { name, email, role } = body.user;
-      toast.success(`Bem-vindo, ${name}!`, {
-        description: ["Sessão iniciada", roleLabel(role), name !== email && email]
-          .filter(Boolean)
-          .join(" · "),
-      });
+      toast.success(`Bem-vindo, ${name}!`);
       router.replace(routes.dashboard);
       router.refresh();
     } catch (err) {

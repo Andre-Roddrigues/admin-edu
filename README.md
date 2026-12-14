@@ -24,7 +24,7 @@ src/
 │  ├─ layout.tsx         layout raiz (fonte Inter)
 │  └─ globals.css        tema shadcn (zinc)
 ├─ components/
-│  ├─ ui/                componentes shadcn (button, input, label, card, badge, avatar)
+│  ├─ ui/                componentes shadcn (button, input, label, card, badge, avatar, table, dialog)
 │  ├─ layout/            sidebar, mobile-nav, topbar, logo
 │  ├─ dashboard/         stat-card, users-chart, recent-schools, page-header
 │  └─ auth/              login-form, register-form
@@ -33,6 +33,7 @@ src/
 │  ├─ roles.ts           tipos de utilizador do registo
 │  └─ navigation.ts      links da sidebar e da barra inferior
 ├─ lib/auth/             sessão, cookies e contrato da API
+├─ lib/planos.ts         tipos e formatação dos planos
 ├─ middleware.ts         protege as páginas
 ├─ data/mock.ts          dados fictícios
 └─ lib/utils.ts          cn()

@@ -6,6 +6,7 @@ import {
   LayoutDashboard,
   Menu,
   SlidersHorizontal,
+  Tags,
   Users,
   type LucideIcon,
 } from "lucide-react";
@@ -36,6 +37,7 @@ export const navGroups: NavGroup[] = [
     items: [
       { title: "Dashboard", href: routes.dashboard, icon: LayoutDashboard, mobileLabel: "Início" },
       { title: "Escolas", href: routes.escolas, icon: Building2, mobileLabel: "Escolas" },
+      { title: "Planos", href: routes.planos, icon: Tags },
       { title: "Utilizadores", href: routes.utilizadores, icon: Users, mobileLabel: "Utilizadores" },
       { title: "Turmas", href: routes.turmas, icon: GraduationCap },
       { title: "Relatórios", href: routes.relatorios, icon: BarChart3, mobileLabel: "Relatórios" },

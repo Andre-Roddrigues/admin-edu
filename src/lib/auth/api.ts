@@ -2,10 +2,15 @@ import "server-only";
 
 const API_URL = (process.env.API_URL ?? "https://api.unitec.co.mz").replace(/\/$/, "");
 
-export async function callApi(path: string, body?: unknown, token?: string) {
+export async function callApi(
+  path: string,
+  body?: unknown,
+  token?: string,
+  method: "GET" | "POST" = "POST",
+) {
   try {
     const res = await fetch(`${API_URL}${path}`, {
-      method: "POST",
+      method,
       headers: {
         Accept: "application/json",
         ...(body ? { "Content-Type": "application/json" } : {}),

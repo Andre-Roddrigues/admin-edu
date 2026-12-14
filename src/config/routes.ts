@@ -10,6 +10,7 @@ export const routes = {
   register: "/register",
   dashboard: "/dashboard",
   escolas: "/escolas",
+  planos: "/planos",
   utilizadores: "/utilizadores",
   turmas: "/turmas",
   relatorios: "/relatorios",
@@ -22,6 +23,7 @@ export const internalApi = {
   login: "/api/auth/login",
   register: "/api/auth/register",
   logout: "/api/auth/logout",
+  planos: "/api/planos",
 } as const;
 
 /**
@@ -35,6 +37,7 @@ export const apiRoutes = {
     register: "/api/v1/plataform/auth/register",
     logout: "/api/v1/plataform/auth/logout",
   },
+  planos: "/api/v1/plataform/planos",
 } as const;
 
 /** Páginas acessíveis sem sessão iniciada. Tudo o resto exige login. */
