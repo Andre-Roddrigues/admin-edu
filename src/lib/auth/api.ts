@@ -2,23 +2,30 @@ import "server-only";
 
 const API_URL = (process.env.API_URL ?? "https://api.unitec.co.mz").replace(/\/$/, "");
 
-export async function callApi(
-  path: string,
-  body?: unknown,
-  token?: string,
-  method: "GET" | "POST" = "POST",
-) {
+/** URL absoluto de um ficheiro da API (ex.: o logótipo de uma escola). */
+export const apiFileUrl = (path?: string | null) => (path ? `${API_URL}${path}` : undefined);
+
+type Options = {
+  method?: "GET" | "POST" | "PATCH" | "DELETE";
+  json?: unknown;
+  form?: FormData;
+  token?: string;
+  timeout?: number;
+};
+
+export async function apiFetch(path: string, o: Options = {}) {
+  const { method = "GET", json, form, token, timeout = 15000 } = o;
   try {
     const res = await fetch(`${API_URL}${path}`, {
       method,
       headers: {
         Accept: "application/json",
-        ...(body ? { "Content-Type": "application/json" } : {}),
+        ...(json !== undefined ? { "Content-Type": "application/json" } : {}),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
-      body: body ? JSON.stringify(body) : undefined,
+      body: form ?? (json !== undefined ? JSON.stringify(json) : undefined),
       cache: "no-store",
-      signal: AbortSignal.timeout(15000),
+      signal: AbortSignal.timeout(timeout),
     });
     const data: unknown = await res.json().catch(() => null);
     return { ok: res.ok, status: res.status, data };
@@ -29,4 +36,14 @@ export async function callApi(
       data: { message: "Não foi possível contactar a API. Tente novamente." },
     };
   }
+}
+
+/** Atalho usado pelo login/registo/planos. */
+export function callApi(
+  path: string,
+  body?: unknown,
+  token?: string,
+  method: "GET" | "POST" | "PATCH" | "DELETE" = "POST",
+) {
+  return apiFetch(path, { method, json: body ?? undefined, token });
 }

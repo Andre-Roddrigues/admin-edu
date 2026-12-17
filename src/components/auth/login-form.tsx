@@ -14,7 +14,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { roleLabel } from "@/config/roles";
 import { internalApi, routes } from "@/config/routes";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -37,7 +36,7 @@ export function LoginForm() {
       const body = await res.json();
       if (!res.ok) throw new Error(body.message);
 
-      const { name, email, role } = body.user;
+      const { name } = body.user;
       toast.success(`Bem-vindo, ${name}!`);
       router.replace(routes.dashboard);
       router.refresh();

@@ -28,6 +28,13 @@ export type Plano = {
   tipoPlano: string;
   /** Em cêntimos. */
   preco: number;
+  taxaSetup: number;
+  precoEstudanteExtra: number;
+  smsIncluidosMes: number;
+  comissaoOnlineBps: number;
+  funcionalidades?: Record<string, boolean>;
+  ordem: number;
+  eliminado?: boolean;
   estudantesIncluidos: number;
   maxUtilizadoresStaff: number;
   maxCursos: number;

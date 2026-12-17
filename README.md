@@ -33,7 +33,9 @@ src/
 │  ├─ roles.ts           tipos de utilizador do registo
 │  └─ navigation.ts      links da sidebar e da barra inferior
 ├─ lib/auth/             sessão, cookies e contrato da API
-├─ lib/planos.ts         tipos e formatação dos planos
+├─ lib/planos.ts, escolas.ts   tipos, listas de valores e formatação
+├─ lib/client.ts         send(): chamadas do browser às rotas /api
+├─ lib/permissions.ts    esconde botões por papel (a API decide)
 ├─ middleware.ts         protege as páginas
 ├─ data/mock.ts          dados fictícios
 └─ lib/utils.ts          cn()
@@ -55,6 +57,12 @@ npx shadcn@latest add dialog table dropdown-menu
 ```
 
 O `components.json` já está configurado.
+
+## Planos e escolas
+
+- `/planos`: criar, editar, apagar, restaurar (Super Admin) e histórico.
+- `/escolas`: criar (com logótipo), editar, mudar estado, apagar e histórico.
+- O que Admin vs. Super Admin apagam depende da API (soft vs. hard); os textos de confirmação reflectem isso.
 
 ## API e autenticação
 

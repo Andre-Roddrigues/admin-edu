@@ -11,6 +11,8 @@ export const routes = {
   dashboard: "/dashboard",
   escolas: "/escolas",
   planos: "/planos",
+  planoHistorico: (id: string) => `/planos/${encodeURIComponent(id)}/historico`,
+  escolaHistorico: (id: string) => `/escolas/${encodeURIComponent(id)}/historico`,
   utilizadores: "/utilizadores",
   turmas: "/turmas",
   relatorios: "/relatorios",
@@ -24,6 +26,11 @@ export const internalApi = {
   register: "/api/auth/register",
   logout: "/api/auth/logout",
   planos: "/api/planos",
+  plano: (id: string) => `/api/planos/${encodeURIComponent(id)}`,
+  planoRestaurar: (id: string) => `/api/planos/${encodeURIComponent(id)}/restaurar`,
+  escolas: "/api/escolas",
+  escola: (id: string) => `/api/escolas/${encodeURIComponent(id)}`,
+  escolaEstado: (id: string) => `/api/escolas/${encodeURIComponent(id)}/estado`,
 } as const;
 
 /**
@@ -38,6 +45,7 @@ export const apiRoutes = {
     logout: "/api/v1/plataform/auth/logout",
   },
   planos: "/api/v1/plataform/planos",
+  tenants: "/api/v1/plataform/tenants",
 } as const;
 
 /** Páginas acessíveis sem sessão iniciada. Tudo o resto exige login. */

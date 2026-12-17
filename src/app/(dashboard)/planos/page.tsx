@@ -1,79 +1,80 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
-import { LogoutButton } from "@/components/auth/logout-button";
 import { PageHeader } from "@/components/dashboard/page-header";
-import { NovoPlanoDialog } from "@/components/planos/novo-plano-dialog";
+import { PlanoAcoes } from "@/components/planos/plano-acoes";
+import { PlanoFormDialog } from "@/components/planos/plano-form-dialog";
+import { ErroApi } from "@/components/shared/erro-api";
+import { Paginacao } from "@/components/shared/paginacao";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { apiRoutes, routes } from "@/config/routes";
 import { callApi } from "@/lib/auth/api";
-import { errorMessage } from "@/lib/auth/contract";
-import { getToken } from "@/lib/auth/session";
+import { getSessionUser, getToken } from "@/lib/auth/session";
+import { isAdmin } from "@/lib/permissions";
 import { formatarPreco, tipoPlanoLabel, type ListaPlanos } from "@/lib/planos";
+import { buildHref } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Planos — EduAdmin" };
 
-type Props = { searchParams: { pagina?: string; pesquisa?: string } };
+type Props = { searchParams: { pagina?: string; pesquisa?: string; eliminados?: string } };
 
 export default async function PlanosPage({ searchParams }: Props) {
+  const role = getSessionUser()?.role;
+  const admin = isAdmin(role);
   const pagina = Math.max(1, Math.floor(Number(searchParams.pagina)) || 1);
   const pesquisa = typeof searchParams.pesquisa === "string" ? searchParams.pesquisa : "";
+  const eliminados = admin && searchParams.eliminados === "1";
 
-  const query = new URLSearchParams({ pagina: String(pagina), limite: "20" });
-  if (pesquisa) query.set("pesquisa", pesquisa);
-
-  const res = await callApi(`${apiRoutes.planos}?${query}`, undefined, getToken(), "GET");
+  const path = buildHref(apiRoutes.planos, {
+    pagina,
+    limite: 20,
+    pesquisa,
+    incluirEliminados: eliminados ? "true" : undefined,
+  });
+  const res = await callApi(path, undefined, getToken(), "GET");
   const lista = res.data as ListaPlanos | null;
   const ok = res.ok && Array.isArray(lista?.dados);
   const planos = ok ? lista!.dados : [];
-  const total = ok ? lista!.total : 0;
-  const paginas = Math.max(1, Math.ceil(total / (lista?.limite || 20)));
-
-  const hrefPagina = (n: number) => {
-    const q = new URLSearchParams({ pagina: String(n) });
-    if (pesquisa) q.set("pesquisa", pesquisa);
-    return `${routes.planos}?${q}`;
-  };
 
   return (
     <div className="space-y-5">
       <PageHeader
         title="Planos"
         description="Planos de subscrição das escolas"
-        actions={<NovoPlanoDialog />}
+        actions={admin ? <PlanoFormDialog /> : undefined}
       />
 
-      <form action={routes.planos} className="flex max-w-md gap-2">
+      <form action={routes.planos} className="flex max-w-xl flex-wrap items-center gap-2">
         <Input
           key={pesquisa}
           name="pesquisa"
           defaultValue={pesquisa}
           placeholder="Procurar por código ou nome"
           aria-label="Procurar planos"
+          className="min-w-52 flex-1"
         />
+        {admin && (
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              name="eliminados"
+              value="1"
+              defaultChecked={eliminados}
+              className="h-4 w-4 accent-zinc-900"
+            />
+            Mostrar eliminados
+          </label>
+        )}
         <Button type="submit" variant="outline">
           Procurar
         </Button>
       </form>
 
       {!ok ? (
-        <Card role="alert" className="flex items-center gap-3 p-4 text-sm shadow-none">
-          <span className="flex-1 text-destructive">
-            {res.ok ? "A API devolveu um formato inesperado." : errorMessage(res.data, res.status)}
-          </span>
-          {res.status === 401 && <LogoutButton />}
-        </Card>
+        <ErroApi res={res} />
       ) : (
         <Card className="shadow-none">
           <Table>
@@ -87,38 +88,46 @@ export default async function PlanosPage({ searchParams }: Props) {
                 <TableHead className="text-right">Cursos</TableHead>
                 <TableHead className="text-right">Teste</TableHead>
                 <TableHead>Estado</TableHead>
+                {admin && <TableHead className="text-right">Acções</TableHead>}
               </TableRow>
             </TableHeader>
             <TableBody>
               {planos.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={8} className="h-24 text-center text-muted-foreground">
+                  <TableCell colSpan={9} className="h-24 text-center text-muted-foreground">
                     {pesquisa ? "Nenhum plano encontrado." : "Ainda não há planos."}
                   </TableCell>
                 </TableRow>
               )}
               {planos.map((plano) => (
-                <TableRow key={plano.id}>
+                <TableRow key={plano.id} className={plano.eliminado ? "opacity-60" : undefined}>
                   <TableCell>
                     <div className="font-medium">{plano.nome}</div>
                     <div className="text-xs text-muted-foreground">{plano.codigo}</div>
                   </TableCell>
                   <TableCell>{tipoPlanoLabel(plano.tipoPlano)}</TableCell>
-                  <TableCell className="text-right tabular-nums">
-                    {formatarPreco(plano.preco, plano.moeda)}
-                  </TableCell>
+                  <TableCell className="text-right tabular-nums">{formatarPreco(plano.preco, plano.moeda)}</TableCell>
                   <TableCell className="text-right tabular-nums">{plano.estudantesIncluidos}</TableCell>
                   <TableCell className="text-right tabular-nums">{plano.maxUtilizadoresStaff}</TableCell>
                   <TableCell className="text-right tabular-nums">{plano.maxCursos}</TableCell>
                   <TableCell className="text-right tabular-nums">{plano.diasTrial} dias</TableCell>
                   <TableCell>
                     <div className="flex gap-1">
-                      <Badge variant={plano.ativo ? "success" : "warning"}>
-                        {plano.ativo ? "Activo" : "Inactivo"}
-                      </Badge>
+                      {plano.eliminado ? (
+                        <Badge variant="destructive">Eliminado</Badge>
+                      ) : (
+                        <Badge variant={plano.ativo ? "success" : "warning"}>
+                          {plano.ativo ? "Activo" : "Inactivo"}
+                        </Badge>
+                      )}
                       {plano.publico && <Badge variant="secondary">Público</Badge>}
                     </div>
                   </TableCell>
+                  {admin && (
+                    <TableCell>
+                      <PlanoAcoes plano={plano} role={role} />
+                    </TableCell>
+                  )}
                 </TableRow>
               ))}
             </TableBody>
@@ -127,27 +136,15 @@ export default async function PlanosPage({ searchParams }: Props) {
       )}
 
       {ok && (
-        <div className="flex items-center justify-between text-sm text-muted-foreground">
-          <span>
-            {total} {total === 1 ? "plano" : "planos"} · página {pagina} de {paginas}
-          </span>
-          <div className="flex gap-2">
-            {[
-              { label: "Anterior", page: pagina - 1, enabled: pagina > 1 },
-              { label: "Seguinte", page: pagina + 1, enabled: pagina < paginas },
-            ].map((b) =>
-              b.enabled ? (
-                <Button key={b.label} asChild variant="outline" size="sm">
-                  <Link href={hrefPagina(b.page)}>{b.label}</Link>
-                </Button>
-              ) : (
-                <Button key={b.label} variant="outline" size="sm" disabled>
-                  {b.label}
-                </Button>
-              ),
-            )}
-          </div>
-        </div>
+        <Paginacao
+          pagina={pagina}
+          total={lista!.total}
+          limite={lista!.limite}
+          noun={["plano", "planos"]}
+          href={(n) =>
+            buildHref(routes.planos, { pagina: n, pesquisa, eliminados: eliminados ? "1" : undefined })
+          }
+        />
       )}
     </div>
   );

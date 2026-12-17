@@ -68,6 +68,8 @@ export function errorMessage(payload: unknown, status: number) {
   const found = str(message, obj(root.error).message, root.detail, root.error);
   if (found) return found;
   if (status === 401) return "Email ou senha incorrectos.";
+  if (status === 413) return "O ficheiro é demasiado grande.";
+  if (status === 404) return "Não encontrado.";
   if (status === 403) return "Não tem permissão para esta operação.";
   return `A API respondeu com o erro ${status}.`;
 }

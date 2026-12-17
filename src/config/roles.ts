@@ -12,6 +12,8 @@ export const registerRoles = [
 
 const allLabels: Record<string, string> = {
   SUPER_ADMIN: "Super Admin",
+  ADMIN: "Administrador",
+  SCHOOL_ADMIN: "Administrador de escola",
   ...Object.fromEntries(registerRoles.map((r) => [r.value, r.label])),
 };
 
